@@ -61,8 +61,14 @@ Após iniciar o servidor, a documentação interativa (Swagger) pode ser acessad
 
 ## 🔒 Variáveis de Ambiente
 
-O projeto utiliza as seguintes variáveis (configuradas com valores padrão):
-- `JWT_SECRET`: Chave secreta para assinatura dos tokens.
+A API **não inicia sem** a variável `JWT_SECRET` (não há segredo padrão):
+
+```bash
+# Copie o exemplo e preencha com um segredo forte e único
+cp .env.example .env
+```
+
+- `JWT_SECRET`: chave secreta para assinatura dos tokens. Obrigatória.
 
 ---
 Desenvolvido para o processo seletivo da B2Bit.

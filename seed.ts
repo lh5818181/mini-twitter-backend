@@ -8,7 +8,7 @@ db.run("DELETE FROM posts");
 db.run("DELETE FROM users");
 db.run("DELETE FROM sqlite_sequence WHERE name IN ('users', 'posts', 'likes')");
 
-// Criar usuários
+// Criar usuários (senhas armazenadas apenas como hash, nunca em texto puro)
 const users = [
   { name: "Alice Silva", email: "alice@example.com", password: "password123" },
   { name: "Bob Santos", email: "bob@example.com", password: "password123" },
@@ -16,7 +16,11 @@ const users = [
 ];
 
 const insertUser = db.prepare("INSERT INTO users (name, email, password) VALUES (?, ?, ?) RETURNING id");
-const userIds = users.map(u => (insertUser.get(u.name, u.email, u.password) as any).id);
+const userIds: number[] = [];
+for (const u of users) {
+  const passwordHash = await Bun.password.hash(u.password);
+  userIds.push((insertUser.get(u.name, u.email, passwordHash) as any).id);
+}
 
 console.log(`✅ ${userIds.length} usuários criados.`);
 

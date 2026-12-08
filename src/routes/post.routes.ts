@@ -1,12 +1,13 @@
 import { Elysia, t } from "elysia";
 import { jwt } from "@elysiajs/jwt";
+import { JWT_SECRET } from "../config";
 import { PostService } from "../services/post.service";
 
 export const postRoutes = new Elysia({ prefix: "/posts" })
   .use(
     jwt({
       name: "jwt",
-      secret: process.env.JWT_SECRET || "super-secret-key",
+      secret: JWT_SECRET,
     })
   )
   .get(

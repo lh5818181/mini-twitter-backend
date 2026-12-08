@@ -1,17 +1,26 @@
 import { db } from "../db";
 
 export class AuthService {
-  static register(name: string, email: string, password: string) {
+  static async register(name: string, email: string, password: string) {
+    // Senhas nunca são armazenadas em texto puro: apenas o hash (Argon2id, padrão do Bun).
+    const passwordHash = await Bun.password.hash(password);
     const query = db.prepare(
       "INSERT INTO users (name, email, password) VALUES (?, ?, ?) RETURNING id, name, email"
     );
-    return query.get(name, email, password) as { id: number; name: string; email: string };
+    return query.get(name, email, passwordHash) as { id: number; name: string; email: string };
   }
 
-  static login(email: string, password: string) {
-    return db
-      .prepare("SELECT * FROM users WHERE email = ? AND password = ?")
-      .get(email, password) as any;
+  static async login(email: string, password: string) {
+    const user = db
+      .prepare("SELECT * FROM users WHERE email = ?")
+      .get(email) as any;
+
+    if (!user) return null;
+
+    const isValid = await Bun.password.verify(password, user.password);
+    if (!isValid) return null;
+
+    return user;
   }
 
   static blacklistToken(token: string, expiresAt: number) {

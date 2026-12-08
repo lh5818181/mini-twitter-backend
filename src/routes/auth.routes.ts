@@ -1,19 +1,20 @@
 import { Elysia, t } from "elysia";
 import { jwt } from "@elysiajs/jwt";
+import { JWT_SECRET } from "../config";
 import { AuthService } from "../services/auth.service";
 
 export const authRoutes = new Elysia({ prefix: "/auth" })
   .use(
     jwt({
       name: "jwt",
-      secret: process.env.JWT_SECRET || "super-secret-key",
+      secret: JWT_SECRET,
     })
   )
   .post(
     "/register",
     async ({ body, set }) => {
       try {
-        const user = AuthService.register(body.name, body.email, body.password);
+        const user = await AuthService.register(body.name, body.email, body.password);
         set.status = 201;
         return user;
       } catch (e) {
@@ -33,7 +34,7 @@ export const authRoutes = new Elysia({ prefix: "/auth" })
   .post(
     "/login",
     async ({ body, jwt, set }) => {
-      const user = AuthService.login(body.email, body.password);
+      const user = await AuthService.login(body.email, body.password);
 
       if (!user) {
         set.status = 401;
